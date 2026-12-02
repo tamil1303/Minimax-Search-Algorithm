@@ -1,6 +1,6 @@
-<h1>ExpNo 5 : Implement Minimax Search Algorithm for a Simple TIC-TAC-TOE game</h1> 
-<h3>Name:           </h3>
-<h3>Register Number/Staff Id:          </h3>
+<h1>ExpNo 6 : Implement Minimax Search Algorithm for a Simple TIC-TAC-TOE game</h1> 
+<h3>Name: TAMILSELVI I</h3>
+<h3>Register Number: 212224040348</h3>
 <H3>Aim:</H3>
 <p>
     Implement Minimax Search Algorithm for a Simple TIC-TAC-TOE game
@@ -112,5 +112,109 @@ end
 ![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/a2acb6a1-ed8e-42e5-8968-fe805e4b0255)
 
 <hr>
+
+<h2>PROGRAM</h2>
+
+```
+import time
+
+
+class TicTacToe:
+    def __init__(self):
+        self.board = [['.' for _ in range(3)] for _ in range(3)]
+
+    def draw_board(self):
+        print('  X 0 1 2')
+        for y, row in enumerate(self.board):
+            print('{}   {}'.format(y, ' '.join(row)))
+        print()
+
+    def winner(self):
+        lines = self.board[:]
+        lines += [[self.board[y][x] for y in range(3)] for x in range(3)]
+        lines.append([self.board[i][i] for i in range(3)])
+        lines.append([self.board[i][2 - i] for i in range(3)])
+
+        for line in lines:
+            if line[0] != '.' and line[0] == line[1] == line[2]:
+                return line[0]
+        if all(cell != '.' for row in self.board for cell in row):
+            return 'tie'
+        return None
+
+    def minimax(self, player):
+        result = self.winner()
+        if result == 'O':
+            return 1, None
+        if result == 'X':
+            return -1, None
+        if result == 'tie':
+            return 0, None
+
+        best_score = -2 if player == 'O' else 2
+        best_move = None
+        for y in range(3):
+            for x in range(3):
+                if self.board[y][x] == '.':
+                    self.board[y][x] = player
+                    next_player = 'X' if player == 'O' else 'O'
+                    score, _ = self.minimax(next_player)
+                    self.board[y][x] = '.'
+
+                    if ((player == 'O' and score > best_score) or
+                            (player == 'X' and score < best_score)):
+                        best_score = score
+                        best_move = (x, y)
+        return best_score, best_move
+
+    def play(self):
+        while True:
+            self.draw_board()
+            result = self.winner()
+            if result:
+                if result == 'tie':
+                    print("It's a tie!")
+                else:
+                    print('The winner is {}!'.format(result))
+                return
+
+            if sum(cell != '.' for row in self.board for cell in row) % 2 == 0:
+                start = time.time()
+                _, move = self.minimax('X')
+                elapsed = time.time() - start
+                x, y = move
+                print('Evaluation time: {}s'.format(round(elapsed, 7)))
+                print('Recommended move: X = {}, Y = {}'.format(x, y))
+
+                try:
+                    x, y = map(int, input('Enter X and Y (0-2), separated by a space: ').split())
+                except EOFError:
+                    return
+                except ValueError:
+                    print('Enter two numbers, such as: 1 2')
+                    continue
+
+                if not (0 <= x <= 2 and 0 <= y <= 2):
+                    print('Coordinates must be between 0 and 2.')
+                    continue
+                if self.board[y][x] != '.':
+                    print('That square is already occupied.')
+                    continue
+                self.board[y][x] = 'X'
+            else:
+                _, (x, y) = self.minimax('O')
+                self.board[y][x] = 'O'
+
+
+if __name__ == '__main__':
+    TicTacToe().play()
+
+```
+
+<h2>OUTPUT</h2>
+<img width="679" height="553" alt="image" src="https://github.com/user-attachments/assets/916c4613-0aa0-4fef-9d01-dae7bcf1355c" />
+
+<img width="604" height="684" alt="image" src="https://github.com/user-attachments/assets/f66b1124-7980-4db0-a341-cfeed10b142e" />
+
 <h2>Result:</h2>
 <p>Thus,Implementation of  Minimax Search Algorithm for a Simple TIC-TAC-TOE game wasa done successfully.</p>
